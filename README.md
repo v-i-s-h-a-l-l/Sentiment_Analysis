@@ -1,182 +1,262 @@
-# Multimodal Tamil Emotion Recognition 🎙️+📝 ➔ 🎭
+# TamilEmoCorpus: A Parallel Multimodal Speech-Text Emotion Corpus for Tamil
 
-[![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat&logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![HuggingFace](https://img.shields.io/badge/HuggingFace-F9AB00?style=flat&logo=huggingface&logoColor=white)](https://huggingface.co/)
-[![Wav2Vec2](https://img.shields.io/badge/Wav2Vec2-Audio-success)](#)
-[![XLM-RoBERTa](https://img.shields.io/badge/XLM--R-Text-success)](#)
-
-> **A multimodal emotion recognition system for Tamil that combines speech and text signals to improve emotion prediction accuracy.**
-
-## 📌 Overview
-
-This project implements a state-of-the-art multimodal emotion recognition pipeline for the Tamil language. The system accurately classifies emotions into six categories (**Angry, Sad, Fear, Surprise, Neutral, Happy**) by processing both acoustic features from speech and semantic features from the corresponding transcribed text. 
-
-The pipeline leverages **Sarvam Saarika** for Speech-to-Text conversion, processes the audio using a **Wav2Vec2** model, and evaluates the text with an **XLM-RoBERTa** model. Finally, the system employs **Late Weighted Fusion** to merge the predictions and yield a highly robust emotion classification.
+A parallel multimodal emotion corpus for Tamil comprising **978 speech utterances** and **3,346 text samples** across six emotion categories, designed for speech emotion recognition (SER) and text emotion classification research in low-resource Dravidian languages.
 
 ---
 
-## 🏗️ System Architecture
+## Table of Contents
 
-```mermaid
-graph TD;
-    A[Audio Input] -->|Speech Signal| B[Sarvam Saarika STT]
-    A -->|Raw Audio| C[Audio Model: Wav2Vec2]
-    B -->|Transcribed Text| D[Text Model: XLM-R]
-    
-    C -->|Audio Probabilities| E[Late Weighted Fusion]
-    D -->|Text Probabilities| E
-    
-    E -->|Fusion = 0.75 * Text + 0.25 * Audio| F((Final Emotion Prediction))
-    
-    style A fill:#2e3440,stroke:#88c0d0,stroke-width:2px,color:#d8dee9
-    style B fill:#3b4252,stroke:#8fbcbb,stroke-width:2px,color:#d8dee9
-    style C fill:#3b4252,stroke:#81a1c1,stroke-width:2px,color:#d8dee9
-    style D fill:#3b4252,stroke:#81a1c1,stroke-width:2px,color:#d8dee9
-    style E fill:#434c5e,stroke:#5e81ac,stroke-width:2px,color:#d8dee9
-    style F fill:#8fbcbb,stroke:#2e3440,stroke-width:2px,color:#2e3440
-```
+- [Overview](#overview)
+- [Dataset Statistics](#dataset-statistics)
+  - [Speech Corpus](#speech-corpus)
+  - [Text Corpus](#text-corpus)
+- [Emotion Categories](#emotion-categories)
+- [Data Collection](#data-collection)
+  - [Speech Recording Protocol](#speech-recording-protocol)
+  - [Text Collection Sources](#text-collection-sources)
+- [Annotation Methodology](#annotation-methodology)
+- [Data Partitioning](#data-partitioning)
+- [File Structure](#file-structure)
+- [Usage](#usage)
+- [Citation](#citation)
+- [Authors](#authors)
+- [License](#license)
 
 ---
 
-## 📊 Dataset
+## Overview
 
-I curated two custom datasets specifically for this project consisting of natural emotional variations across participants aged **14 – 35 years**. Both datasets were manually labeled for six emotional classes.
+**TamilEmoCorpus** addresses the critical lack of publicly available emotion-annotated corpora for Tamil — one of the world's oldest classical languages with approximately **80 million speakers** worldwide and official language status in India, Sri Lanka, and Singapore.
 
-### 🎧 Audio Dataset
-**(Total Samples: ~994)**
+Despite its large speaker base, Tamil remains significantly under-resourced for affective computing applications. Most SER research has focused on high-resource languages such as English (IEMOCAP, RAVDESS), German (EmoDB), and Mandarin Chinese. This corpus bridges that gap by providing a structured, annotated, and publicly accessible multimodal emotion dataset for Tamil.
+
+### Key Features
+
+- 🎤 **978 speech utterances** recorded at 16 kHz by 16 speakers (8 male, 8 female)
+- 📝 **3,346 text samples** from literary, conversational, and chat/social media sources
+- 🎭 **6 emotion categories**: Happy, Sad, Angry, Neutral, Fear, Surprise
+- 🔬 **Speaker-independent evaluation splits** for rigorous benchmarking
+- ✅ **Multi-annotator verified** with Fleiss' κ inter-annotator agreement
+- 🌍 **Dialectal diversity** — speakers from varied Tamil-speaking regions
+
+---
+
+## Dataset Statistics
+
+### Speech Corpus
+
+| Property | Details |
+|---|---|
+| **Total Utterances** | 978 |
+| **Sampling Rate** | 16,000 Hz |
+| **Format** | 16-bit PCM WAV |
+| **Recording Setup** | Indoor, close-talk microphone |
+| **Total Duration** | ~65 minutes |
+| **Avg. Utterance Length** | 3–4 seconds |
+| **Number of Speakers** | 16 (8 male, 8 female) |
+| **Speaker Age Range** | 16–28 years |
+
+#### Speech Emotion Distribution
 
 | Emotion | Samples |
-| :--- | :--- |
-| **Angry** 😡| 189 |
-| **Sad** 😢 | 185 |
-| **Fear** 😨 | 125 |
-| **Happy** 😄 | 169 |
-| **Neutral** 😐| 181 |
-| **Surprise** 😲| 185 |
+|---|---|
+| Angry | 189 |
+| Sad | 185 |
+| Neutral | 181 |
+| Happy | 169 |
+| Fear | 129 |
+| Surprise | 125 |
+| **Total** | **978** |
 
-### 📝 Text Dataset
-**(Total Samples: 3,347)**
+### Text Corpus
+
+| Property | Details |
+|---|---|
+| **Total Sentences** | 3,346 |
+| **Sources** | Literary text, speech conversation transcriptions, chat/social media |
+| **Format** | Excel spreadsheet (`.xlsx`) |
+| **Languages** | Tamil (includes code-switching instances) |
+| **Avg. Samples per Class** | ~558 |
+
+#### Text Emotion Distribution
 
 | Emotion | Samples |
-| :--- | :--- |
-| **Sad** 😢 | 568 |
-| **Happy** 😄 | 567 |
-| **Surprise** 😲| 563 |
-| **Neutral** 😐| 562 |
-| **Fear** 😨 | 556 |
-| **Angry** 😡| 531 |
+|---|---|
+| Sad | 568 |
+| Happy | 567 |
+| Surprise | 563 |
+| Neutral | 562 |
+| Fear | 556 |
+| Angry | 530 |
+| **Total** | **3,346** |
+
+> [!NOTE]
+> The text corpus maintains a near-uniform distribution across all six emotion classes (~558 samples per class), whereas the speech corpus has a moderate imbalance with the smallest class (Surprise: 125) being approximately 66% of the largest class (Angry: 189).
 
 ---
 
-## 🧠 Models & Performance
+## Emotion Categories
 
-### 1️⃣ Speech Emotion Model
-- **Architecture**: `Wav2Vec2`
-- **Purpose**: Extracts acoustic features from raw audio to classify emotion directly from speech signals.
-- **Performance (Accuracy)**: **74%**
-- **Observations**: There is occasional overlap between `Fear` and `Neutral` due to similarity in acoustic features, but it classifies `Surprise` with high accuracy.
+The corpus uses **six discrete emotion categories**, consistently applied across both speech and text modalities:
 
-### 2️⃣ Text Emotion Model
-- **Architecture**: `XLM-RoBERTa`
-- **Purpose**: Understands Tamil semantic and contextual cues to classify emotion from textual content.
-- **Performance (Accuracy)**: **96%**
-- **Observations**: Very strong diagonal performance across the confusion matrix with minimal misclassifications. Exhibits high semantic understanding of Tamil sentences.
+| Emotion | Description |
+|---|---|
+| 😠 **Angry** | Expressions of frustration, irritation, or rage |
+| 😢 **Sad** | Expressions of sorrow, melancholy, or grief |
+| 😐 **Neutral** | Emotionally flat, factual, or unaffected expressions |
+| 😊 **Happy** | Expressions of joy, satisfaction, or excitement |
+| 😨 **Fear** | Expressions of anxiety, dread, or apprehension |
+| 😲 **Surprise** | Expressions of astonishment, shock, or unexpectedness |
 
-### 🔗 Multimodal Fusion (Late Weighted Fusion)
-Speech and text often provide different but complementary emotional cues. Fusion helps reduce misclassifications, improves robustness, and effectively combines acoustic + semantic signals.
+---
 
-**Final Prediction Formula:**
-```math
-\text{Final Prediction} = (0.75 \times \text{Text Model Probability}) + (0.25 \times \text{Audio Model Probability})
+## Data Collection
+
+### Speech Recording Protocol
+
+- **Speakers**: 16 voluntary Tamil native speakers (8 male, 8 female) from diverse dialectal backgrounds
+- **Age Range**: 16–28 years, representative of conversational and social media interaction demographics
+- **Recording Conditions**: Indoor, natural setting using close-talk microphones
+- **Elicitation Method**: Speakers were provided with emotionally neutral Tamil sentences and instructed to express them under one of the six target emotional states
+- **Naturalness**: No theatrical acting instructions were given — speakers conveyed emotions naturally, using their own regional phrasing, vocabulary, and colloquial speaking styles
+- **Dialectal Diversity**: Sentences were not identical across speakers; participants used regionally varied phrasing reflecting dialectal and colloquial differences
+- **Technical Specifications**: 16 kHz sampling rate, 16-bit PCM WAV format
+
+> [!IMPORTANT]
+> The speech corpus captures **naturalistic emotional expression** rather than studio-acted speech. This design choice ensures the corpus reflects real-world acoustic and prosodic variability including natural tonal variation, speaking-rate differences, and regional slang usage.
+
+### Text Collection Sources
+
+The text corpus draws from three complementary sources to ensure linguistic diversity:
+
+1. **Literary Text** — Formal Tamil language from published literary works
+2. **Speech Conversation Transcriptions** — Informal, natural conversational Tamil
+3. **Chat/Social Media Text** — Digital communication including code-switching instances
+
+This diverse sourcing strategy ensures the dataset covers formal, informal, and digital Tamil language use patterns.
+
+---
+
+## Annotation Methodology
+
+Annotation followed a rigorous **two-stage protocol** to ensure label reliability:
+
+### Stage 1: Independent Annotation
+
+- **Annotators**: 3 trained native Tamil speakers with bachelor's-level education
+- **Interface**: Purpose-built annotation interface
+- **Protocol**: Each annotator independently verified the emotion label for every speech utterance and text sentence
+- **Speech-specific**: Annotators listened to audio samples **without access to transcripts** to ensure labels reflected acoustic and prosodic cues rather than lexical content
+
+### Stage 2: Disagreement Resolution
+
+- **Method**: Majority voting (label agreed upon by ≥ 2 of 3 annotators)
+- **Exclusion**: Samples with no majority agreement were excluded (< 3% of total collected items)
+
+### Inter-Annotator Agreement (Fleiss' κ)
+
+| Modality | Fleiss' κ | Interpretation |
+|---|---|---|
+| Text | 0.90 | Near-perfect agreement |
+| Speech | 0.63 | Substantial agreement |
+
+> [!NOTE]
+> The moderate inter-annotator agreement for speech (κ = 0.63) compared to text (κ = 0.90) is expected — lexical emotion cues in text are more explicit and less ambiguous than acoustic/prosodic cues in naturalistic speech.
+
+---
+
+## Data Partitioning
+
+### Speech Corpus Splits
+
+| Split | Samples | Percentage |
+|---|---|---|
+| Training | 685 | 70% |
+| Validation | 146 | 15% |
+| Test | 147 | 15% |
+
+- **Speaker-independent partitioning**: No speaker appears in more than one split
+- **Stratified by emotion class**: Original class distribution preserved across splits
+
+### Text Corpus Splits
+
+| Split | Samples | Percentage |
+|---|---|---|
+| Training | 2,342 | 70% |
+| Validation | 336 | 10% |
+| Test | 668 | 20% |
+
+- **Stratified random sampling**: Based on emotion labels to maintain near-uniform class distribution
+
+> [!IMPORTANT]
+> Speaker-independent splitting is critical for authentic evaluation — it ensures models learn to generalise based on emotion-related cues rather than speaker-dependent voice characteristics.
+
+---
+
+## File Structure
+
+```
+TamilCorpusDataset/
+├── README.md
+├── speech_dataset/
+│   └── tamil_audio_dataset.zip      # 978 WAV files (16 kHz, 16-bit PCM)
+└── text_dataset/
+    └── TamilEmotionTextDataset.xlsx  # 3,346 labeled Tamil text samples
+```
+
+### Speech Dataset
+
+The `tamil_audio_dataset.zip` file contains **978 WAV audio files** recorded at 16 kHz with 16-bit PCM encoding. Each utterance is 3–4 seconds in duration on average.
+
+### Text Dataset
+
+The `TamilEmotionTextDataset.xlsx` file contains **3,346 Tamil sentences** with associated emotion labels across the six categories. Sources include literary text, conversational transcriptions, and chat/social media content.
+
+---
+
+## Usage
+
+### Loading the Text Dataset
+
+```python
+import pandas as pd
+
+# Load the text emotion dataset
+df = pd.read_excel("text_dataset/TamilEmotionTextDataset.xlsx")
+print(f"Total samples: {len(df)}")
+print(df.head())
+```
+
+### Loading the Speech Dataset
+
+```python
+import zipfile
+import librosa
+
+# Extract speech files
+with zipfile.ZipFile("speech_dataset/tamil_audio_dataset.zip", "r") as z:
+    z.extractall("speech_dataset/audio_files/")
+
+# Load a sample audio file
+audio, sr = librosa.load("speech_dataset/audio_files/<filename>.wav", sr=16000)
+print(f"Sample rate: {sr}, Duration: {len(audio)/sr:.2f}s")
+```
+
+### Example: Quick Exploration
+
+```python
+import pandas as pd
+
+df = pd.read_excel("text_dataset/TamilEmotionTextDataset.xlsx")
+
+# View emotion distribution
+print(df["Emotion"].value_counts())
+
+# Sample entries per emotion
+for emotion in df["Emotion"].unique():
+    sample = df[df["Emotion"] == emotion].iloc[0]
+    print(f"\n{emotion}: {sample['Text']}")
 ```
 
 ---
 
-## 🔍 Model Evaluation
-
-*(Graphics showing model evaluation results from the Test Set)*
-
-### Speech Model Confusion Matrix
-<!-- Update the path below if your image file is named differently -->
-![Audio Model Confusion Matrix](confusion_matrix/audio_model_confusion.png)
-<p align="center"><i>Visualizes the performance of the Wav2Vec2 speech emotion model.</i></p>
-
-### Text Model Confusion Matrix
-<!-- Update the path below if your image file is named differently -->
-![Text Model Confusion Matrix](confusion_matrix/text_model_confusion.png)
-<p align="center"><i>Demonstrates the strong semantic understanding and high accuracy of XLM-R on Tamil text.</i></p>
-
----
-
-## 🧪 Testing Results
-
-The integrated system was evaluated on real-world test sentences using the Speech-to-Text inference pipeline.
-
-| Test Case | Text (Tamil) | Predicted Emotion | Correct? |
-| :---: | :--- | :--- | :---: |
-| 1 | அவன் பண்ணது எனக்கு எவ்வளோ சோகமா இருக்கு தெரியுமா? | **Sad** 😢 | ✅ |
-| 2 | ஏண்டா என்னைய பாத்தா செருப்பு மாதிரி இருக்கா? | **Angry** 😡 | ✅ |
-| 3 | தயவுசெய்து கடுப்பேத்தாமா பாயிண்ட்டுக்கு மட்டும் வரியா? | **Angry** 😡 | ✅ |
-| 4 | ஐயோ இப்படி ஆயிடுச்சே என்ன பண்றது? | **Surprise** 😲 | ✅ |
-| 5 | எனக்கு இன்னைக்கு தான்டா ரொம்ப ஆனந்தமா இருக்கு. | **Happy** 😄 | ✅ |
-
-*All 5 test samples were predicted correctly by the combined multimodal system.*
-
----
-
-## 📂 Repository Structure
-
-```text
-📦 Speech and text emotion recognition
- ┣ 📂 datasets
- ┃ ┣ 📂 audio_dataset
- ┃ ┗ 📂 text_dataset
- ┣ 📂 training
- ┃ ┣ 📜 train_audio_model.py
- ┃ ┗ 📜 train_text_model.py
- ┣ 📂 models
- ┃ ┣ 📂 wav2vec_emotion_model
- ┃ ┗ 📂 text_emotion_model
- ┣ 📂 testing
- ┃ ┗ 📜 inference_pipeline.py
- ┗ 📂 confusion_matrix
-   ┣ 🖼️ audio_model_confusion.png
-   ┗ 🖼️ text_model_confusion.png
-```
-
----
-
-## 🛠️ Technologies Used
-
-- **Programming:** Python
-- **Deep Learning:** PyTorch, HuggingFace Transformers
-- **Architectures:** Wav2Vec2, XLM-RoBERTa
-- **APIs/Services:** Sarvam Saarika STT
-- **Data & Visualization:** Librosa, Scikit-learn, Matplotlib, Seaborn
-
----
-
-## 🚀 Key Contributions
-
-- [x] Curated custom Tamil emotion datasets (Speech & Text)
-- [x] Built speech emotion classifier using Wav2Vec2
-- [x] Built text emotion classifier using XLM-R
-- [x] Integrated Sarvam Saarika speech-to-text pipeline
-- [x] Implemented multimodal late weighted fusion strategy
-- [x] Achieved strong multimodal emotion recognition performance on real-world test cases
-
----
-
-## 🔮 Future Improvements
-
-- [ ] Transition from Late Fusion to **Cross-Modal Transformer Fusion** for deeper feature integration.
-- [ ] Expand with **Larger Tamil Emotion Datasets** across wider demographics.
-- [ ] Develop **Real-time Conversational Emotion Detection** capabilities.
-- [ ] Deploy the models as a scalable **API service**.
-
----
-
-### 👨‍💻 Author
-**Vishal Hariharan**  
-*AI Engineer | Multimodal AI | Conversational AI*
